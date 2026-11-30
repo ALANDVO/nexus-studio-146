@@ -103,3 +103,22 @@ class EvalSummaryTest(unittest.TestCase):
         self.assertEqual([r["verdict"] for r in summary["results"]], ["correct", "false-positive", "correct"])
 if __name__ == "__main__":
     unittest.main()
+
+
+class NonZeroExitTest(unittest.TestCase):
+    def test_nonzero_returncode_is_not_a_trigger(self):
+        def runner(command_text, project_root, timeout=30):
+            return FakeCompleted(run_eval.TRIGGER_MARKER, returncode=1)
+
+        result = run_eval.run_single_query(0, "alpha", "do alpha", True, runner)
+        self.assertEqual(result["returncode"], 1)
+        self.assertFalse(result["triggered"])
+        self.assertEqual(result["verdict"], "false-negative")
+
+    def test_zero_returncode_with_marker_is_a_trigger(self):
+        def runner(command_text, project_root, timeout=30):
+            return FakeCompleted(run_eval.TRIGGER_MARKER, returncode=0)
+
+        result = run_eval.run_single_query(0, "alpha", "do alpha", True, runner)
+        self.assertTrue(result["triggered"])
+        self.assertEqual(result["verdict"], "correct")
