@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_feature": "fix-skill-creator-parallel-eval",
+  "current_feature": "fix-eval-nonzero-exit-false-trigger",
   "features": [
     {
       "id": "fix-skill-creator-parallel-eval",
@@ -12,6 +12,17 @@
       ],
       "implementation": ["skill-creator/scripts/run_eval.py"],
       "tests": ["python -m py_compile skill-creator/scripts/run_eval.py"]
+    },
+    {
+      "id": "fix-eval-nonzero-exit-false-trigger",
+      "title": "Treat non-zero claude exit codes as not-triggered",
+      "status": "done",
+      "acceptance": [
+        "A query whose runner exits non-zero is reported as not triggered even if stdout contains the marker",
+        "Zero-exit runs with the marker still count as triggered"
+      ],
+      "implementation": ["skill-creator/scripts/run_eval.py"],
+      "tests": ["skill-creator/tests/test_run_eval.py"]
     }
   ]
 }

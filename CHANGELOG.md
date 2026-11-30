@@ -1,6 +1,12 @@
 # Changelog
 
+## 1.4.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.3.0 — work-in-progress checkpoint
+
+- Eval: non-zero `claude` exit codes are now scored as not-triggered instead of scanning partial stdout for the trigger marker.
 
 Partial code published for continued development. Known issues: STATUS.md.
 

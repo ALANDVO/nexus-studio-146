@@ -47,8 +47,16 @@ def claude_runner(command_text, project_root, timeout=30):
     )
 
 
-def parse_output(stdout):
-    """Return True when the output shows the skill was invoked."""
+def parse_output(stdout, returncode=0):
+    """Return True when the output shows the skill was invoked.
+
+    A non-zero exit code means the CLI never produced a trustworthy result, so
+    the query counts as not triggered instead of scanning partial output for the
+    marker. This prevents a crashed or timed-out ``claude -p`` from being
+    reported as a successful trigger.
+    """
+    if returncode not in (0, None):
+        return False
     return TRIGGER_MARKER in (stdout or "")
 
 
@@ -68,7 +76,8 @@ def run_single_query(query_idx, skill_name, description, should_trigger, runner=
 
         completed = runner(description, iso_root)
         stdout = getattr(completed, "stdout", "") or ""
-        triggered = parse_output(stdout)
+        returncode = getattr(completed, "returncode", None)
+        triggered = parse_output(stdout, returncode)
 
         return {
             "query_idx": query_idx,
@@ -85,7 +94,7 @@ def run_single_query(query_idx, skill_name, description, should_trigger, runner=
                 else "false-positive"
             ),
             "output_snippet": stdout[-200:],
-            "returncode": getattr(completed, "returncode", None),
+            "returncode": returncode,
         }
     finally:
         shutil.rmtree(iso_root, ignore_errors=True)
