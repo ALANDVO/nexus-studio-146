@@ -122,3 +122,17 @@ class NonZeroExitTest(unittest.TestCase):
         result = run_eval.run_single_query(0, "alpha", "do alpha", True, runner)
         self.assertTrue(result["triggered"])
         self.assertEqual(result["verdict"], "correct")
+
+    def test_none_returncode_is_handled(self):
+        """verify that parse_output handles returncode=None gracefully.
+
+        Currently returncode=None is treated same as returncode=0 (success),
+        so a query with no exit-code information and the marker counts as triggered.
+        """
+        def runner(command_text, project_root, timeout=30):
+            return FakeCompleted(run_eval.TRIGGER_MARKER, returncode=None)
+
+        result = run_eval.run_single_query(0, "alpha", "do alpha", True, runner)
+        self.assertEqual(result["returncode"], None)
+        self.assertTrue(result["triggered"])
+        self.assertEqual(result["verdict"], "correct")
